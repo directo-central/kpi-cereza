@@ -235,6 +235,7 @@
    <button data-t="conex">Conexión</button>
    <button data-t="msj">Mensajes</button>
    <button data-t="cortas">Llamadas cortas</button>
+   <button data-t="noresp">Chats sin respuesta</button>
    <button data-t="horario">Horario</button>
  </nav>
 
@@ -387,6 +388,27 @@
    </div>
  </div>
 
+ <div class="tabview" data-tab="noresp" hidden>
+   <section class="kpis" id="nrKpis"></section>
+   <div class="panel"><div class="phead"><h3>Chats sin respuesta por agente · semanas elegidas</h3><div class="dayctrls"><button class="copy mini" data-copy="tbNr">Copiar</button></div></div>
+     <div class="sub2">Chats de WhatsApp <b>cerrados</b> que <b>pasaron por el agente</b> (estaba en "Agentes asignados") y en los que <b>ningún agente llegó a responder</b> ("Inicio agente" vacío en el reporte SLA de Cereza). El chat se atribuye al mismo agente que en el SLA (el primero de la lista). Los chats aún abiertos no cuentan. Estos chats ya cuentan como <b>fuera del SLA</b>. Rojo = 3 veces o más el % del equipo; ámbar = 2 veces o más. Respeta Canal y Semanas. Se ocultan agentes con menos de 30 chats. Toca un agente para ver su detalle abajo. <span id="nrDesde"></span></div>
+     <div class="scroll"><table id="tbNr"></table></div>
+     <div class="sub2" id="nrExcl" style="margin-top:8px"></div>
+   </div>
+   <div class="panel"><div class="phead"><h3>Mes a mes · % de chats sin respuesta</h3><div class="dayctrls"><button class="copy mini" data-copy="tbNrMes">Copiar</button></div></div>
+     <div class="sub2">Todo el período con datos, sin importar el filtro de Semanas (sí respeta Canal). Debajo del % va la cantidad de chats sin respuesta. Colores frente al equipo de ese mes. Se ocultan agentes con menos de 60 chats en total.</div>
+     <div class="scroll"><table id="tbNrMes"></table></div>
+   </div>
+   <div class="panel" id="nrDetPanel"><div class="phead"><h3>Detalle por agente</h3><div class="dayctrls"><details class="combo" id="nrWkF"><summary id="nrWkSum">Semanas: todas</summary><div class="cpanel" style="left:auto;right:0"><div class="hmquick"><a data-nq="0">Todas</a> · <a data-nq="4">Últimas 4</a> · <a data-nq="1">Última</a></div><div class="aglist" id="nrWkList"></div></div></details><select id="nrAg" style="height:36px;font-size:13px"></select><button class="copy mini" id="nrCsv" type="button">Descargar Excel</button></div></div>
+     <div class="sub2" id="nrAgSub"></div>
+     <div class="sub2" style="margin-top:10px"><b>Día × hora</b>: cantidad de chats sin respuesta en las semanas elegidas (más oscuro = más chats). El filtro <b>Semanas</b> de este recuadro elige semanas dentro de las del filtro general; aplica al mapa, a la lista y al Excel.</div>
+     <div class="scroll"><table class="hm" id="hmNr"></table></div>
+     <div class="sub2" style="margin-top:14px"><b>Chats</b> (más recientes primero). Busca cada chat en Cereza con el <b>N° de atención</b> (o fecha, hora y agente) para ver quién lo cerró y por qué. <b>Asignado a los</b> = tiempo desde que el cliente escribió hasta que el chat se asignó a un agente. Por privacidad no se muestra el nombre ni el número del cliente: el tablero es público. El N° de atención sólo existe en los reportes desde el 27/11/2026.</div>
+     <div class="scroll" style="max-height:540px;margin-top:6px"><table id="tbNrDet"></table></div>
+     <div class="sub2" id="nrDetNote" style="margin-top:6px"></div>
+   </div>
+ </div>
+
  <div class="tabview" data-tab="horario" hidden>
    <div class="panel"><div class="phead"><h3>Horario del equipo</h3><div class="dayctrls"><select id="hzMes" style="height:36px;font-size:13px"></select><select id="hzWk" style="height:36px;font-size:13px"></select><button class="copy mini" id="hzAddBtn" type="button">+ Agregar agente</button><button class="copy mini" id="hzDl" type="button">Descargar Excel</button><button class="copy mini" id="hzReset" type="button">Descartar cambios</button></div></div>
      <div class="sub2">Toca una celda para cambiar el horario, la <b>modalidad</b> (presencial, remoto, evento) o marcar <b>descanso, vacaciones, permiso, licencia o falta</b>. Puedes aplicar el cambio a un rango de días. Usa <b>Semana</b> para ver sólo una semana (respeta Lun–Dom / Vie–Jue; si la semana cruza de mes, aquí se ven sólo los días de este mes). Los cambios se guardan <b>sólo en este navegador</b> hasta que descargues el Excel: guárdalo en la carpeta <b>SLA_auto</b> (su nombre empieza con "Horario") y desde la siguiente actualización el tablero lo usa (pestaña Conexión). Base actual: <span id="hzSrc"></span>.</div>
@@ -414,8 +436,8 @@
 
  <footer>Llamadas &le; 20s &middot; WhatsApp &le; 15min &middot; meta 80%. Verde &ge;80%, &aacute;mbar 70-80%, rojo &lt;70%. Generado 03/12/2026.</footer>
 </div>
-<script src="sla_data_1.js?v=202612031116"></script>
-<script src="sla_data_2.js?v=202612031116"></script>
+<script src="sla_data_1.js?v=202612031748"></script>
+<script src="sla_data_2.js?v=202612031748"></script>
 <script>
 const DATA=window.__SLA;
 const RING=8;
@@ -1178,6 +1200,90 @@ function ctXlsx(){const name=ctAgSel;if(!name)return;const R=ctSortedRows(name),
     [['Agente',name],['Semanas',(wl.length?wl[0].label+' a '+wl[wl.length-1].label+' ('+rng+')':'')],['Canal',CH[chanSel]?CH[chanSel].name:'Todos'],['Llamadas de ≤10 s',R.length],['De ≤2 s',R.filter(r=>r[9]<=2).length],['Cortó el agente',R.filter(r=>r[11]==='A').length],['Criterio','Llamada ATENDIDA con tiempo de atención de 10 s o menos (reporte de Campañas de Cereza)'],['Cómo usar','Busca cada llamada en Cereza o Speech Analytics con el Unique ID y completa las columnas amarillas.']]
       .forEach(([k,v])=>{const rw=s2.addRow([k,v]);rw.getCell(1).font={name:F,bold:true};rw.getCell(2).font={name:F};});
     wb.xlsx.writeBuffer().then(buf=>ctSave(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Llamadas_cortas_'+name.split(' ').join('_')+'.xlsx'));});}
+/* ---- chats sin respuesta ---- */
+let nrAgSel=null,nrAgManual=false,nrWk=null;
+function nrWkActive(){const av=ctWkAvail();return nrWk?av.filter(l=>nrWk.has(l)):av;}
+function nrWkSumTxt(){const av=ctWkAvail(),a=nrWkActive();$('nrWkSum').textContent='Semanas: '+(!nrWk?'todas':a.length===1?'S'+a[0].split('Sem. ').pop():a.length+' de '+av.length);}
+function fillNrWk(){const av=ctWkAvail();if(nrWk){nrWk=new Set([...nrWk].filter(l=>av.includes(l)));if(!nrWk.size||nrWk.size===av.length)nrWk=null;}
+  const box=$('nrWkList');box.innerHTML='';const W=DATA[mode].weeks;
+  av.slice().reverse().forEach(l=>{const w=W.find(o=>o.label===l),lab=document.createElement('label');lab.className='agchk';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!nrWk||nrWk.has(l);
+    cb.onchange=()=>{if(!nrWk)nrWk=new Set(av);if(cb.checked)nrWk.add(l);else nrWk.delete(l);if(!nrWk.size||nrWk.size===av.length)nrWk=null;fillNrWk();renderNrDet();};
+    lab.appendChild(cb);lab.appendChild(document.createTextNode(' '+l+(w?' ('+w.rng+')':'')));box.appendChild(lab);});
+  nrWkSumTxt();}
+function nrWkQuick(n){const av=ctWkAvail();nrWk=n===0?null:new Set(av.slice(-n));fillNrWk();renderNrDet();}
+function nrSum(o){const t=[0,0];if(!o)return t;selChans().forEach(c=>{const p=o[c];if(p){t[0]+=p[0];t[1]+=p[1];}});return t;}
+const nrEsp=s=>s==null?'-':s<60?s+' s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
+function nrRowsSel(name){const C=DATA.noresp,wl=new Set(name?nrWkActive():selWeekRows().map(o=>o.label)),wi=mode==='fri'?10:9,cs=new Set(selChans());
+  return C.rows.filter(r=>wl.has(r[wi])&&cs.has(r[4])&&(!name||C.names[r[0]]===name));}
+function renderNr(){const C=DATA.noresp,tb=$('tbNr');if(!tb)return;
+  if(!C||!C.rows){tb.innerHTML='<tbody><tr><td>Sin datos de chats sin respuesta.</td></tr></tbody>';return;}
+  $('nrDesde').textContent=C.desde?'Datos disponibles desde el '+C.desde+' (antes el reporte de Cereza no traía la respuesta del agente).':'';
+  const W=C.wk[mode]||{},wl=selWeekRows().map(o=>o.label);
+  const ags=Object.keys(W).map(n=>{const t=[0,0];wl.forEach(l=>{const s=nrSum(W[n][l]);t[0]+=s[0];t[1]+=s[1];});return{n,t,p:t[0]?t[1]/t[0]:0};}).filter(a=>a.t[0]>0);
+  const T=[0,0];ags.forEach(a=>{T[0]+=a.t[0];T[1]+=a.t[1];});const tp=T[0]?T[1]/T[0]:null;
+  const vis=ags.filter(a=>a.t[0]>=30).sort((x,y)=>y.p-x.p||y.t[1]-x.t[1]),hid=ags.filter(a=>a.t[0]<30&&a.t[1]>0);
+  const top=vis[0],R=nrRowsSel(null),n2=R.filter(r=>r[8]!=null&&r[8]>=300).length;
+  $('nrKpis').innerHTML=[['% equipo sin respuesta',tp==null?'-':(tp*100).toFixed(1)+'%',ctN(T[1])+' de '+ctN(T[0])+' chats cerrados'],['Chats sin respuesta',ctN(T[1]),'pasaron por un agente y nadie respondió'],['Asignados tras 5 min o más',ctN(n2),'el cliente ya llevaba rato esperando'],['Mayor %',top?(top.p*100).toFixed(1)+'%':'-',top?top.n+' · '+(tp?(top.p/tp).toFixed(1)+'x el equipo':''):'']]
+    .map(([l,v,m],i)=>'<div class="kpi"'+(i===3&&top&&ctCls(top.p,tp)==='b'?' style="--rail:var(--bad)"':'')+'><div class="lbl">'+l+'</div><div class="v'+(i===3&&top&&ctCls(top.p,tp)==='b'?' b':'')+'">'+v+'</div><div class="meta">'+m+'</div></div>').join('');
+  let h='<thead><tr><th>Agente</th><th>Chats cerrados</th><th>Sin respuesta</th><th>% sin respuesta</th><th>vs equipo</th></tr></thead><tbody>';
+  vis.forEach(a=>{const k=ctCls(a.p,tp);h+='<tr data-nrag="'+encodeURIComponent(a.n)+'" style="cursor:pointer"><td>'+a.n+'</td><td>'+ctN(a.t[0])+'</td><td>'+ctN(a.t[1])+'</td><td class="'+k+'">'+(a.p*100).toFixed(1)+'%</td><td class="'+k+'">'+(tp?(a.p/tp).toFixed(1)+'x':'-')+'</td></tr>';});
+  h+='<tr class="tot"><td>Equipo</td><td>'+ctN(T[0])+'</td><td>'+ctN(T[1])+'</td><td>'+(tp==null?'-':(tp*100).toFixed(1)+'%')+'</td><td>1.0x</td></tr></tbody>';
+  if(!T[0])h='<tbody><tr><td>Sin chats con datos de respuesta en las semanas elegidas.</td></tr></tbody>';
+  tb.innerHTML=h;
+  $('nrExcl').textContent=hid.length?'No se muestran (menos de 30 chats): '+hid.map(a=>a.n+' ('+a.t[1]+' de '+a.t[0]+')').join(', ')+'.':'';
+  const MS=C.months,MN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const am=Object.keys(C.mon).map(n=>{const ms=MS.map(m=>nrSum(C.mon[n][m]));const y=[0,0];ms.forEach(t=>{y[0]+=t[0];y[1]+=t[1];});return{n,ms,y,p:y[0]?y[1]/y[0]:0};}).filter(a=>a.y[0]>=60).sort((x,y)=>y.p-x.p);
+  const tm=MS.map(m=>{let a=0,b=0;Object.keys(C.mon).forEach(n=>{const t=nrSum(C.mon[n][m]);a+=t[0];b+=t[1];});return [a,b];});
+  const ty=tm.reduce((s,t)=>[s[0]+t[0],s[1]+t[1]],[0,0]);
+  const mc=(t,team)=>{if(!t[0])return '<td>·</td>';const p=t[1]/t[0],tp2=team[0]?team[1]/team[0]:0;return '<td class="'+ctCls(p,tp2)+'" style="line-height:1.25">'+(p*100).toFixed(1)+'%<br><small style="font-weight:500;opacity:.8">'+t[1]+'</small></td>';};
+  let hm='<thead><tr><th>Agente</th>'+MS.map(m=>'<th>'+MN[+m.slice(5)-1]+' '+m.slice(2,4)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  am.forEach(a=>{hm+='<tr data-nrag="'+encodeURIComponent(a.n)+'" style="cursor:pointer"><td>'+a.n+'</td>'+a.ms.map((t,j)=>mc(t,tm[j])).join('')+mc(a.y,ty)+'</tr>';});
+  hm+='<tr class="tot"><td>Equipo</td>'+tm.map(t=>t[0]?'<td style="line-height:1.25">'+(100*t[1]/t[0]).toFixed(1)+'%<br><small style="font-weight:500;opacity:.8">'+t[1]+'</small></td>':'<td>·</td>').join('')+'<td>'+(ty[0]?(100*ty[1]/ty[0]).toFixed(1)+'%':'-')+'</td></tr></tbody>';
+  $('tbNrMes').innerHTML=hm;
+  const opts=[...vis.map(a=>a.n),...C.names.filter(n=>!vis.some(a=>a.n===n)).sort()];
+  if(!nrAgManual||!nrAgSel||!opts.includes(nrAgSel))nrAgSel=opts[0]||null;
+  $('nrAg').innerHTML=opts.map(n=>'<option'+(n===nrAgSel?' selected':'')+'>'+n+'</option>').join('');
+  fillNrWk();renderNrDet();
+}
+function renderNrDet(){const name=nrAgSel,tb=$('tbNrDet');if(!tb)return;
+  if(!name){tb.innerHTML='';$('hmNr').innerHTML='';$('nrAgSub').textContent='';return;}
+  const R=nrRowsSel(name).slice().sort((a,b)=>(b[1]+b[2]).localeCompare(a[1]+a[2]));
+  const n5=R.filter(r=>r[8]!=null&&r[8]>=300).length,nv=R.filter(r=>r[7].indexOf(',')>=0).length;
+  $('nrAgSub').innerHTML='<b>'+name+'</b> · '+ctN(R.length)+' chats sin respuesta en las semanas elegidas · '+ctN(n5)+' asignados tras 5 min o más · '+ctN(nv)+' pasaron por más de un agente.';
+  const G=[...Array(7)].map(()=>Array(24).fill(0));R.forEach(r=>{G[r[3]][parseInt(r[2],10)]++;});
+  const mx=Math.max(1,...G.flat());
+  let hh='<thead><tr><th></th>'+[...Array(24).keys()].map(x=>'<th>'+pad(x)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  dayOrder().forEach(dw=>{const row=G[dw],s=row.reduce((a,b)=>a+b,0);hh+='<tr><td class="rl">'+DOWL[dw]+'</td>'+row.map(v=>v?'<td style="background:rgba(214,69,65,'+(0.18+0.82*v/mx).toFixed(2)+')" title="'+v+' chats">'+v+'</td>':'<td class="na">·</td>').join('')+'<td class="rl">'+s+'</td></tr>';});
+  hh+='</tbody>';$('hmNr').innerHTML=hh;
+  const LIM=1000,cn=c=>(CH[c]||{}).name||c;
+  let h='<thead><tr><th>Fecha</th><th>Hora</th><th>Día</th><th>Canal</th><th>Campaña</th><th>N° atención</th><th>Agentes que pasaron</th><th>Asignado a los</th></tr></thead><tbody>';
+  R.slice(0,LIM).forEach(r=>{h+='<tr><td>'+ctFecha(r[1])+'</td><td>'+r[2]+'</td><td>'+DOWL[r[3]]+'</td><td>'+cn(r[4])+'</td><td>'+r[5]+'</td><td>'+(r[6]||'-')+'</td><td>'+r[7]+'</td><td class="'+(r[8]!=null&&r[8]>=300?'a':'')+'">'+nrEsp(r[8])+'</td></tr>';});
+  if(!R.length)h+='<tr><td colspan="8">Sin chats sin respuesta en las semanas elegidas.</td></tr>';
+  tb.innerHTML=h+'</tbody>';
+  $('nrDetNote').textContent=R.length>LIM?'Se muestran los '+LIM+' más recientes de '+ctN(R.length)+'. El Excel trae todos.':'';
+}
+function nrCsv(name,R){const NL=String.fromCharCode(10),q=v=>'"'+String(v==null?'':v).split('"').join('""')+'"';
+  const lines=[['Agente','Fecha','Hora','Dia','Canal','Campaña','N atencion','Agentes que pasaron','Asignado a los (s)'].map(q).join(',')];
+  R.forEach(r=>lines.push([name,ctFecha(r[1]),r[2],DOWF[r[3]],(CH[r[4]]||{}).name||r[4],r[5],r[6],r[7],r[8]].map(q).join(',')));
+  ctSave(new Blob([String.fromCharCode(65279)+lines.join(NL)],{type:'text/csv'}),'chats_sin_respuesta_'+name.split(' ').join('_')+'.csv');}
+function nrXlsx(){const name=nrAgSel;if(!name)return;const R=nrRowsSel(name).slice().sort((a,b)=>(a[1]+a[2]).localeCompare(b[1]+b[2])),btn=$('nrCsv'),o=btn.textContent;btn.textContent='Generando…';
+  ctLoadExcel(ok=>{btn.textContent=o;if(!ok){nrCsv(name,R);return;}
+    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(name.slice(0,31),{views:[{state:'frozen',ySplit:1}]});
+    const F='Arial',HD={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3864'}},IN={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}},BD={bottom:{style:'thin',color:{argb:'FFBFBFBF'}}};
+    ws.columns=[['Fecha',11],['Hora',9],['Día',11],['Canal',16],['Campaña',22],['N° atención',13],['Agentes que pasaron',28],['Asignado a los (min)',12],['Revisado (Sí/No)',12],['Motivo',26],['Comentario',36]].map(([h,w])=>({header:h,width:w}));
+    const hr=ws.getRow(1);hr.height=32;hr.eachCell(c=>{c.font={name:F,bold:true,color:{argb:'FFFFFFFF'}};c.fill=HD;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};});
+    R.forEach(r=>{const [y,m,d]=r[1].split('-').map(Number);
+      const row=ws.addRow([new Date(Date.UTC(y,m-1,d)),r[2],DOWF[r[3]],(CH[r[4]]||{}).name||r[4],r[5],r[6]?String(r[6]):'',r[7],r[8]==null?null:Math.round(r[8]/6)/10,null,null,null]);
+      row.eachCell({includeEmpty:true},(c,i)=>{c.font={name:F,size:10};c.border=BD;if(i>=9)c.fill=IN;});
+      row.getCell(1).numFmt='dd/mm/yyyy';row.getCell(6).numFmt='@';row.getCell(8).numFmt='0.0';
+      row.getCell(9).dataValidation={type:'list',allowBlank:true,formulae:['"Sí,No"']};
+      row.getCell(10).dataValidation={type:'list',allowBlank:true,formulae:['"Agente cerró sin responder,Transferido sin responder,Duplicado / spam,Cliente se fue,Cierre automático,Falla técnica,Otro"']};});
+    ws.autoFilter={from:'A1',to:'K'+Math.max(1,R.length+1)};
+    const act=nrWkActive(),wl=DATA[mode].weeks.filter(o=>act.includes(o.label)),rng=wl.length?(wl[0].rng.split(' – ')[0]+' al '+wl[wl.length-1].rng.split(' – ').pop()):'';
+    const s2=wb.addWorksheet('Info');s2.getColumn(1).width=30;s2.getColumn(2).width=70;
+    [['Agente',name],['Semanas',(wl.length?wl[0].label+' a '+wl[wl.length-1].label+' ('+rng+')':'')],['Canal',CH[chanSel]?CH[chanSel].name:'Todos'],['Chats sin respuesta',R.length],['Asignados tras 5 min o más',R.filter(r=>r[8]!=null&&r[8]>=300).length],['Criterio','Chat de WhatsApp CERRADO que pasó por el agente y en el que ningún agente respondió (Inicio agente vacío en el reporte SLA de Cereza)'],['Cómo usar','Busca cada chat en Cereza con el N° de atención (o fecha, hora y agente) y completa las columnas amarillas.']]
+      .forEach(([k,v])=>{const rw=s2.addRow([k,v]);rw.getCell(1).font={name:F,bold:true};rw.getCell(2).font={name:F};});
+    wb.xlsx.writeBuffer().then(buf=>ctSave(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Chats_sin_respuesta_'+name.split(' ').join('_')+'.xlsx'));});}
 /* ---- horario (editor) ---- */
 const HZ_KEY='slaHorarioWeb_v1',HZ_COL={H:'#FFFFFF',R:'#DDEBF7',E:'#E4D7F5',DS:'#F8D7DA',VAC:'#E2EFDA',PER:'#FCE4D6',LIC:'#FFF2CC',FAL:'#F4B6B6',NI:'#EDEDED'};
 const HZ_TXT={DS:'DS',VAC:'VAC',PER:'PERMISO',LIC:'LICENCIA',FAL:'FALTA',NI:'—'};
@@ -1260,7 +1366,7 @@ function hzDownload(){const btn=$('hzDl'),o=btn.textContent;btn.textContent='Gen
 const MESES_N=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function render(){
   $('sub').textContent=DATA.src;
-  renderKPIs();renderSla();renderVol();renderCalls();renderAb();renderWa();renderHeat();renderAgente();renderProd();renderConex();renderMsj();renderCortas();renderHorario();
+  renderKPIs();renderSla();renderVol();renderCalls();renderAb();renderWa();renderHeat();renderAgente();renderProd();renderConex();renderMsj();renderCortas();renderNr();renderHorario();
 }
 function setTab(t){activeTab=t;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
@@ -1302,6 +1408,10 @@ document.querySelectorAll('#agtColaMot .hmquick a').forEach(a=>a.onclick=()=>{co
 $('chan').onchange=e=>{chanSel=e.target.value;render();};
 $('ctAg').onchange=e=>{ctAgSel=e.target.value;ctAgManual=true;renderCtDet();};
 $('ctCsv').onclick=()=>ctXlsx();
+$('nrAg').onchange=e=>{nrAgSel=e.target.value;nrAgManual=true;renderNrDet();};
+$('nrCsv').onclick=()=>nrXlsx();
+document.querySelectorAll('#nrWkF .hmquick a').forEach(a=>a.onclick=()=>nrWkQuick(+a.dataset.nq));
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('tr[data-nrag]');if(t){nrAgSel=decodeURIComponent(t.dataset.nrag);nrAgManual=true;$('nrAg').value=nrAgSel;renderNrDet();const p=$('nrDetPanel');if(p&&p.scrollIntoView)p.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('hzMes').onchange=e=>{hzMi=+e.target.value;hzWk='all';hzSel=null;$('hzEd').hidden=true;renderHorario();};
 $('hzWk').onchange=e=>{hzWk=e.target.value;renderHorario();};
 $('tbHz').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('td[data-hr]');if(t)hzOpen(+t.dataset.hr,+t.dataset.hd);});
