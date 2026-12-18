@@ -434,14 +434,14 @@
    </div>
  </div>
 
- <footer>Llamadas &le; 20s &middot; WhatsApp &le; 15min &middot; meta 80%. Verde &ge;80%, &aacute;mbar 70-80%, rojo &lt;70%. Generado 18/12/2026.</footer>
+ <footer>Llamadas &le; 20s &middot; WhatsApp &le; 15min. Meta llamadas 90% (verde &ge;90%, &aacute;mbar 80-90%, rojo &lt;80%) &middot; meta WhatsApp 80% (verde &ge;80%, &aacute;mbar 70-80%, rojo &lt;70%). Generado 18/12/2026.</footer>
 </div>
-<script src="sla_p1.js?v=202612180805"></script>
-<script src="sla_p2.js?v=202612180805"></script>
-<script src="sla_p3.js?v=202612180805"></script>
-<script src="sla_p4.js?v=202612180805"></script>
-<script src="sla_p5.js?v=202612180805"></script>
-<script src="sla_p6.js?v=202612180805"></script>
+<script src="sla_p1.js?v=202612180838"></script>
+<script src="sla_p2.js?v=202612180838"></script>
+<script src="sla_p3.js?v=202612180838"></script>
+<script src="sla_p4.js?v=202612180838"></script>
+<script src="sla_p5.js?v=202612180838"></script>
+<script src="sla_p6.js?v=202612180838"></script>
 <script>
 const DATA=window.__SLA;
 const RING=8;
@@ -452,6 +452,7 @@ let chart=null, chVol=null, chAb=null;
 const $=id=>document.getElementById(id);
 const fmt=v=>v==null?'-':(v*100).toFixed(1)+'%';
 const cls=v=>v==null?'':(v>=.8?'g':v>=.7?'a':'b');
+const clsL=v=>v==null?'':(v>=.9?'g':v>=.8?'a':'b');   // llamadas: meta 90%
 const sla=p=>(p&&p[0])?p[1]/p[0]:null;
 const abHom=(off,aband,hom)=>{const base=off-(aband-hom);return base>0?hom/base:null;};
 const abCls=v=>v==null?'':v>0.08?'b':v>0.05?'a':'';
@@ -531,15 +532,15 @@ function renderKPIs(){
   let fs=0,fn=0;rows.forEach(o=>cs.forEach(c=>{const p=o[FK[c.k].rw];fs+=p[0];fn+=p[1];}));const frt=fn?fs/fn:null;
   let vol=0;rows.forEach(o=>cs.forEach(c=>{vol+=o[c.ln][0]+o[c.wn][0];}));
   const scope=weekSel.size?(weekSel.size===1?('Sem '+[...weekSel][0].split('Sem. ').pop()):(weekSel.size+' sem')):'Todas';
-  const colOf=v=>{const c=cls(v);return c==='g'?'var(--good)':c==='a'?'var(--warn)':c==='b'?'var(--bad)':'var(--muted)';};
+  const colOf=(v,f=cls)=>{const c=f(v);return c==='g'?'var(--good)':c==='a'?'var(--warn)':c==='b'?'var(--bad)':'var(--muted)';};
   const volCard='<div class="kpi" style="--rail:var(--ink)"><div class="lbl">Contactos</div><div class="v">'+vol.toLocaleString('es-PE')+'</div><div class="meta">'+scope+' · llam + WhatsApp</div></div>';
-  const slaCard=(lbl,v)=>'<div class="kpi" style="--rail:'+colOf(v)+'"><div class="lbl">'+lbl+'</div><div class="v '+cls(v)+'">'+fmt(v)+'</div><div class="meta">'+scope+' · meta 80%</div></div>';
+  const slaCard=(lbl,v,f=cls,m=80)=>'<div class="kpi" style="--rail:'+colOf(v,f)+'"><div class="lbl">'+lbl+'</div><div class="v '+f(v)+'">'+fmt(v)+'</div><div class="meta">'+scope+' · meta '+m+'%</div></div>';
   const abC=ab==null?'':ab>0.08?'b':ab>0.05?'a':'g',abCol=ab==null?'var(--muted)':abC==='b'?'var(--bad)':abC==='a'?'var(--warn)':'var(--good)';
   const abCard='<div class="kpi" style="--rail:'+abCol+'"><div class="lbl">Abandono llamadas</div><div class="v '+abC+'">'+(ab==null?'—':(ab*100).toFixed(1)+'%')+'</div><div class="meta">'+scope+' · objetivo &lt;5%</div></div>';
   const ahC=abH==null?'':abH>0.08?'b':abH>0.05?'a':'g',ahCol=abH==null?'var(--muted)':ahC==='b'?'var(--bad)':ahC==='a'?'var(--warn)':'var(--good)';
   const abHCard='<div class="kpi" style="--rail:'+ahCol+'"><div class="lbl">Abandono homolog.</div><div class="v '+ahC+'">'+(abH==null?'—':(abH*100).toFixed(1)+'%')+'</div><div class="meta">'+scope+' · excl. abandono &le;'+RING+'s (ring)</div></div>';
   const frtCard='<div class="kpi" style="--rail:var(--cc)"><div class="lbl">1ª respuesta WA</div><div class="v">'+fmtSec(frt)+'</div><div class="meta">'+scope+' · promedio</div></div>';
-  $('kpis').innerHTML=volCard+slaCard('SLA Llamadas',slaL)+slaCard('SLA WhatsApp',slaW)+abCard+abHCard+frtCard;
+  $('kpis').innerHTML=volCard+slaCard('SLA Llamadas',slaL,clsL,90)+slaCard('SLA WhatsApp',slaW)+abCard+abHCard+frtCard;
 }
 
 /* ---- gráfico SLA (general) ---- */
@@ -548,7 +549,8 @@ function renderSla(){
   cs.forEach(c=>{const col=CH[c.k].color;
     ds.push({label:'Llam. '+c.nm,data:rows.map(o=>{const v=sla(o[c.ln]);return v==null?null:+(v*100).toFixed(1);}),borderColor:col,backgroundColor:col,borderWidth:2.4,tension:.35,spanGaps:true,pointRadius:labels.length>26?0:3});
     ds.push({label:'WA '+c.nm,data:rows.map(o=>{const v=sla(o[c.wn]);return v==null?null:+(v*100).toFixed(1);}),borderColor:col,backgroundColor:col,borderDash:[5,4],borderWidth:2.4,tension:.35,spanGaps:true,pointRadius:labels.length>26?0:3});});
-  ds.push({label:'Meta 80%',data:labels.map(()=>80),borderColor:'#9AA6B6',borderDash:[2,3],borderWidth:1.2,pointRadius:0});
+  ds.push({label:'Meta llamadas 90%',data:labels.map(()=>90),borderColor:'#5B6B80',borderDash:[2,3],borderWidth:1.2,pointRadius:0});
+  ds.push({label:'Meta WA 80%',data:labels.map(()=>80),borderColor:'#9AA6B6',borderDash:[2,3],borderWidth:1.2,pointRadius:0});
   if(!window.Chart)return;if(chart)chart.destroy();
   chart=new Chart($('ch'),{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},datalabels:{display:false}},scales:{y:{beginAtZero:true,max:100,grid:{color:'#EEF2F7'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false},ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:26,font:{size:10}}}}}});
 }
@@ -587,7 +589,7 @@ function renderCalls(){
   const rows=selWeekRows(),cs=chans();
   let h='<thead><tr><th>Semana</th><th>Rango</th><th>Cantidad</th><th>Atendidas</th><th>Aband.</th><th title="Abandono homologado: excluye abandonos dentro de los '+RING+'s de ring (no imputables). = aband.>'+RING+'s / (ofrecidas − aband.≤'+RING+'s)">Aband. homolog.</th><th>T. Espera</th><th>TMO</th><th class="cg">SLA</th></tr></thead><tbody>';
   const line=(label,rng,cant,atend,ab,abH,asaS,asaN,slaD,slaN,tt,rc)=>{const abp=cant?ab/cant:null,abhp=abHom(cant,ab,abH),asaV=asaN?asaS/asaN:null,slaV=slaD?slaN/slaD:null;
-    return '<tr class="'+(tt?'tot':(rc||''))+'"><td>'+label+'</td><td>'+rng+'</td><td>'+cant.toLocaleString('es-PE')+'</td><td>'+atend.toLocaleString('es-PE')+'</td><td class="'+abCls(abp)+'">'+(abp==null?'-':(abp*100).toFixed(1)+'%')+'</td><td class="'+abCls(abhp)+'">'+(abhp==null?'-':(abhp*100).toFixed(1)+'%')+'</td><td>'+fmtSec(asaV)+'</td><td>—</td><td class="'+cls(slaV)+'">'+fmt(slaV)+'</td></tr>';};
+    return '<tr class="'+(tt?'tot':(rc||''))+'"><td>'+label+'</td><td>'+rng+'</td><td>'+cant.toLocaleString('es-PE')+'</td><td>'+atend.toLocaleString('es-PE')+'</td><td class="'+abCls(abp)+'">'+(abp==null?'-':(abp*100).toFixed(1)+'%')+'</td><td class="'+abCls(abhp)+'">'+(abhp==null?'-':(abhp*100).toFixed(1)+'%')+'</td><td>'+fmtSec(asaV)+'</td><td>—</td><td class="'+clsL(slaV)+'">'+fmt(slaV)+'</td></tr>';};
   const V=src=>{const off=aggCh(src,c=>FK[c.k].a,cs),cant=off[0],ab=off[1],atend=cant-ab,
     asa=aggCh(src,c=>FK[c.k].rc,cs),s=aggCh(src,c=>c.ln,cs);
     let abH=0;cs.forEach(c=>{abH+=(src[FK[c.k].a][2]||0);});
